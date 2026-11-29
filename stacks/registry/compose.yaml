@@ -126,7 +126,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: quiq/registry-ui:0.12.1@sha256:df6c56977d354d504cbb303a4dfc78aba13b03fd5ef7c91ceaf63b9cb95aab3e
+    image: quiq/registry-ui:0.13.0@sha256:a3cd1f9cb67f29c38bbda0444ec4939d8fd9389e190ebeb47d0420ca6c8e69c5
     networks:
       smoonet:
     ports:

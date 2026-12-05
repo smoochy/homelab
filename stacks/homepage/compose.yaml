@@ -14,7 +14,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: ghcr.io/gethomepage/homepage:v2.9.0@sha256:3602658d4223dae49366f804315de2144a363caa27b0493f92088d3fefdc0654
+    image: ghcr.io/gethomepage/homepage:v2.9.1@sha256:62d91aa40aaa6ce04facb0d378d683f0b1e1b55c5d529153ecf589d87e5fd35e
     restart: unless-stopped
 
     # Network

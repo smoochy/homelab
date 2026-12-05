@@ -9,7 +9,7 @@ RUN apk add --no-cache git \
     && grep -q 'CertFeaturesSent *`json:"Features"`' /src/internal/api/types.go \
     && cd /src && CGO_ENABLED=0 go build -trimpath -o /protonvpn-wg ./cmd/protonvpn-wg
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
 # jq parses the config list, wget (busybox) posts the Apprise alert. ca-certificates for the Proton API.
 RUN apk add --no-cache jq ca-certificates tzdata

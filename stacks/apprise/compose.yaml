@@ -1,7 +1,7 @@
 services:
   apprise:
     container_name: apprise
-    image: ghcr.io/caronc/apprise:2.2.0@sha256:8a7654c329ce3821848b8052ba915bcf5a3e02dd3ce817c8fa1427fb60bdeae7
+    image: ghcr.io/caronc/apprise:2.4.0@sha256:f45f635d939ec647b5f99a410020ee8fc17eea122290137072d3b5825af0703f
     restart: unless-stopped
     user: "${PUID:-1000}:${PGID:-1000}"
 

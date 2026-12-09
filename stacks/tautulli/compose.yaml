@@ -1,7 +1,7 @@
 services:
   tautulli:
     container_name: tautulli
-    image: ghcr.io/tautulli/tautulli:v2.19.1@sha256:239cd6dbc429a0eb441bdf88a7a015871e2d4d6e02b6e6039af30c0487528a8e
+    image: ghcr.io/tautulli/tautulli:v2.19.2@sha256:ace097d989148687f565cf752fb587fba98e2fdda45448667e8ab3f95322b811
     # healthcheck: mirrored from ghcr.io/tautulli/tautulli. The image probes /status
     # over HTTPS first and falls back to HTTP, which covers both HTTPS settings; the
     # image ships no wget, so curl is the client here.

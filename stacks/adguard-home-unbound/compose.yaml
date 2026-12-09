@@ -103,7 +103,7 @@ services:
       - net.unraid.docker.webui=${ADGUARD_HOME_SYNC_UNRAID_WEBGUI_URL}
   adguard-home-unbound:
     container_name: adguard-home-unbound
-    image: ghcr.io/mainfrezzer/adguardhome:v1.0.1@sha256:a29dec03abbad745a540ab994c7053f23954c00ee31e6a682d73176e3f7bbf1e
+    image: ghcr.io/mainfrezzer/adguardhome:v1.0.2@sha256:59a40a3e3206b828d3863d8d409c204e210d7f30f641ff715739b05598897f7d
     restart: unless-stopped
 
     # Network config (macvlan/br0 mit fester IP)

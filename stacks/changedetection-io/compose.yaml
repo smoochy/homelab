@@ -30,7 +30,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: ghcr.io/browserless/chromium:v2.65.1@sha256:0bfd12e9931d65a671617a5cfb32a65e67c707105d3a1edaa361ed82c63fde83
+    image: ghcr.io/browserless/chromium:v2.66.0@sha256:8682b53d1709109055daa0a9f55e3d9253210c902749d696469ed90fcf357429
     networks:
       smoonet:
     ports:

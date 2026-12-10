@@ -1,7 +1,7 @@
 services:
   episeerr:
     container_name: episeerr
-    image: vansmak/episeerr:4.1.3@sha256:c80b91ea3ff5cbfbb1c4d37739fd8c332e65cf10016afb3312c352f7efda7641
+    image: vansmak/episeerr:4.1.5@sha256:d06358d2a4f5da11c10f3f036450856d391ec04f0724b03dcc9ac13730d2bc9e
     # healthcheck: mirrored from vansmak/episeerr. The image probes its own
     # /api/series-stats route; it ships no wget, so curl is the client here.
     healthcheck:

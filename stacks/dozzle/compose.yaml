@@ -1,7 +1,7 @@
 services:
   dozzle:
     container_name: dozzle
-    image: amir20/dozzle:v11.6.1@sha256:9acf3d1fbaa75807432d9c88a66f237b276e587cf02d6b0bcb7cfa8df569f56d
+    image: amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9
     restart: unless-stopped
     # healthcheck: image-provided, /dozzle healthcheck. The image ships neither wget nor
     # curl and carries no shell, so the probe runs the binary's own health subcommand in

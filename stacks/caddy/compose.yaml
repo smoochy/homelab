@@ -24,7 +24,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: ghcr.io/smoochy/caddy-cloudflare-modules:caddy-2.11.9@sha256:a33fa3b8fd0877f4111b59915202713500a93fe63cfcb37829960da5527597bf
+    image: ghcr.io/smoochy/caddy-cloudflare-modules:caddy-2.11.9@sha256:0a7fc601739588407ca28043125d7201b6db6d5506ea6842a1fb021a122f7026
     restart: unless-stopped
     # Caddy Status-Seite unter caddy.example.com
     labels:

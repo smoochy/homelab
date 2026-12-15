@@ -24,7 +24,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: registry:3.1.4@sha256:638d463b27fba27db23aede408d3460dbf887a5062d5035d05cfeea5505df1e7
+    image: registry:3.1.4@sha256:478f5cb50b0be69cec368703677c25cfc92f69b47dc35ad0d79f797f461f00d2
     networks:
       smoonet:
     ports:

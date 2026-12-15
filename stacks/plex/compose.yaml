@@ -11,7 +11,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: ghcr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls337@sha256:45555824a9d1559dea24d68a41fa2feed4dfccd584a87314530add33585451ea
+    image: ghcr.io/linuxserver/plex:1.43.6.11212-fa660d0cd-ls338@sha256:cccb24c602dffb1b157d6170827bfde7947823e9dffcb4e3a13736edc373c8a8
     restart: unless-stopped
     # Network (macvlan/br0 with static IP + smoonet for internal service reachability)
     networks:

@@ -1,7 +1,7 @@
 services:
   questarr:
     container_name: questarr
-    image: ghcr.io/doezer/questarr:v1.6.0@sha256:495a1648f1ad8dddd4c7f96b4bf817d9d061bfd5608ef520522f0d891415e972
+    image: ghcr.io/doezer/questarr:v1.7.0@sha256:daa6ceb3ce714e385ffc3d78c11b6479a258044ea5104fdcec6ed48820bb63e3
     restart: unless-stopped
 
     # Network

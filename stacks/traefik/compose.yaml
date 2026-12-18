@@ -202,7 +202,7 @@ services:
     container_name: traefik-manager
     depends_on:
       - traefik
-    image: ghcr.io/chr0nzz/traefik-manager:1.16.2@sha256:9c5422f2ee5bbb3deca79b8cf2f1c726aa7f247edec88df0bbdeb75d031b970a
+    image: ghcr.io/chr0nzz/traefik-manager:1.16.3@sha256:94dd312f2d38f1d562e5eab841e5b284b14897adb12c6f9ff4c3f0d1840466c6
     restart: unless-stopped
 
     # Network

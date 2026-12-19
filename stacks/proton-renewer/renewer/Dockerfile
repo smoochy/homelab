@@ -1,4 +1,4 @@
-FROM golang:1.27-alpine@sha256:cf40e1b34de12ac6ed54971f02603801f1ae6071e4cf469d34af8b5f7ac5be3b AS build
+FROM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS build
 
 # Upstream confgen at a pinned commit. It takes the password on stdin (`--password-stdin`). One local patch: the renewal response is decoded into a strictly typed feature struct that Proton's answer for an older profile does not fit (live 2026-10-18: HTTP 200, Code 1000, renewal done server side, yet "unexpected response" client side). The struct is never read, so VPNInfo.Features takes the loose map type the list endpoint already uses. Drop the sed once upstream decodes this loosely.
 ARG CONFGEN_REV=9c01086cc41fbc425087a9d78f7e2d745206cfe8

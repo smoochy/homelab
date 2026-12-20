@@ -25,7 +25,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: homebridge/homebridge:2026-12-11@sha256:7d1e5bce01def6baac1f27bf3210f475e5ecda99fb8288b22883d15fe88111d7
+    image: homebridge/homebridge:2026-12-19@sha256:55efcde3ecd2252dcc6ca677290ff13127e0030d783fa7e9f5d73dcfe9dfd51f
     # Keep HomeKit/LAN discovery on br0, but use smoonet for Docker-internal
     # services like mosquitto. MQTT clients inside Homebridge should target the
     # broker hostname `mosquitto`, not the host LAN IP.

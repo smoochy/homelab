@@ -16,7 +16,7 @@ services:
     # /mnt/user/appdata/_composerize/komodo/ plus the Unraid override, so a pin
     # written here would never reach the running container. Renovate cannot
     # resolve a bare `:latest` to a version either, so it would sit unmaintained.
-    image: lscr.io/linuxserver/socket-proxy:3.4.9-r0-ls108@sha256:b345bc46664acbabec2086875fa3b2d8cb248a06786dd55806f597055b27b201
+    image: lscr.io/linuxserver/socket-proxy:3.4.10-r0-ls110@sha256:3089d0e7650e5dc15c1188c4a76424c6b940a99d3023cc1454c975d329e7cccd
     container_name: dockerproxy
     restart: unless-stopped
     environment:
@@ -84,7 +84,7 @@ services:
   dockerproxy-ro:
     # Unpinned for the same reason as `dockerproxy` above - see the comment there
     # and docs/image-pinning.md.
-    image: lscr.io/linuxserver/socket-proxy:3.4.9-r0-ls108@sha256:b345bc46664acbabec2086875fa3b2d8cb248a06786dd55806f597055b27b201
+    image: lscr.io/linuxserver/socket-proxy:3.4.10-r0-ls110@sha256:3089d0e7650e5dc15c1188c4a76424c6b940a99d3023cc1454c975d329e7cccd
     container_name: dockerproxy-ro
     restart: unless-stopped
     environment:

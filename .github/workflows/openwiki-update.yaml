@@ -83,14 +83,14 @@ jobs:
           # permanently contended model cannot hold the run until it times out.
           MAX_WAIVERS=5
           # Shared capacity is transient - it cleared inside two minutes in run
-          # 34332807927 in smooCorp/mengram - so the candidate is worth a short
+          # 34332807927 in another repository - so the candidate is worth a short
           # wait before the run gives up on it. There is no reset header on this
           # shape, hence the fixed sleep, and a separate counter so it cannot
           # eat the waivers a per-minute 429 needs.
           MAX_SHARED_RETRIES=2
           SHARED_WAIT=${SHARED_WAIT:-1800}
           # A single attempt must not be able to spend the step. Run
-          # 34334491234 in smooCorp/mengram handed
+          # 34334491234 in another repository handed
           # nvidia/nemotron-3.5-lightning:free the whole hour: it printed
           # nothing at all for 59 minutes, the step timed out, and the third
           # candidate was never reached. Every attempt is capped, and the cap is
@@ -129,7 +129,7 @@ jobs:
               echo "::endgroup::"
 
               # Exit 0 is not evidence that anything was written. Run
-              # 34342504305 in smooCorp/mengram ended green with every one of
+              # 34342504305 in another repository ended green with every one of
               # its ten pages logged as "restored after its worker exited
               # without submitting", no error line anywhere, and opened a pull
               # request carrying an empty page manifest and a .last-update.json

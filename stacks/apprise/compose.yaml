@@ -14,7 +14,7 @@ services:
     security_opt:
       - no-new-privileges:true
 
-    # Network configuration. The address is pinned because the qBittorrent stack's
+    # Network configuration. The address is pinned because the download client's
     # sorter runs inside a VPN namespace whose resolver is the tunnel's, so Docker
     # DNS never resolves "apprise" there and the endpoint has to be a literal IP.
     networks:

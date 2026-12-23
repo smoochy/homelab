@@ -1,0 +1,197 @@
+services:
+  paperless-ngx:
+    container_name: ${SERVICE}
+    depends_on:
+      - paperless-ngx-broker
+      - paperless-ngx-db
+      - paperless-ngx-gotenberg
+      - paperless-ngx-tika
+    environment:
+      - HOST_CONTAINERNAME=${SERVICE}
+      - HOST_HOSTNAME=homelab-host
+      - HOST_OS=Unraid
+      - TZ=Europe/Berlin
+      - USERMAP_UID=99
+      - USERMAP_GID=100
+      - PAPERLESS_REDIS=redis://paperless-ngx-broker:6379
+      - PAPERLESS_DBENGINE=postgresql
+      - PAPERLESS_DBHOST=paperless-ngx-db
+      - PAPERLESS_DBNAME=paperless
+      - PAPERLESS_DBUSER=paperless
+      - PAPERLESS_DBPASS=${PAPERLESS_DB_PASSWORD}
+      - PAPERLESS_SECRET_KEY=${PAPERLESS_SECRET_KEY}
+      - PAPERLESS_URL=https://${TRAEFIK_EXTERNAL_URL}
+      - PAPERLESS_ALLOWED_HOSTS=${TRAEFIK_EXTERNAL_URL},${PAPERLESS_LAN_HOST},127.0.0.1,localhost
+      - PAPERLESS_CSRF_TRUSTED_ORIGINS=http://${PAPERLESS_LAN_HOST}:8005
+      - PAPERLESS_TIME_ZONE=Europe/Berlin
+      - PAPERLESS_OCR_LANGUAGE=deu+eng
+      - PAPERLESS_OCR_LANGUAGES=deu
+      # The Epson DS-310 drops files over SMB, where inotify does not fire, so polling is required.
+      - PAPERLESS_CONSUMER_POLLING_INTERVAL=30
+      - PAPERLESS_CONSUMER_RECURSIVE=true
+      - PAPERLESS_CONSUMER_STABILITY_DELAY=5
+      - PAPERLESS_TIKA_ENABLED=1
+      - PAPERLESS_TIKA_GOTENBERG_ENDPOINT=http://paperless-ngx-gotenberg:3000
+      - PAPERLESS_TIKA_ENDPOINT=http://paperless-ngx-tika:9998
+    # curl rather than wget because this image ships no wget.
+    healthcheck:
+      interval: 30s
+      retries: 3
+      start_period: 60s
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000 || exit 1"]
+      timeout: 10s
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.2@sha256:c73251886e7a45378371a3995a8dd29868e2e0473b02caf8c1da40f24df52628
+    networks:
+      - smoonet
+    ports:
+      - "${PAPERLESS_PORT}:8000/tcp"
+    restart: unless-stopped
+    volumes:
+      - /mnt/user/appdata/paperless-ngx/data:/usr/src/paperless/data
+      - /mnt/user/appdata/paperless-ngx/media:/usr/src/paperless/media
+      - /mnt/user/appdata/paperless-ngx/export:/usr/src/paperless/export
+      - /mnt/user/appdata/paperless-ngx/consume:/usr/src/paperless/consume
+    ## Start Traefik Config
+    labels:
+      - traefik.enable=true
+      # # Internal only: reachable from the LAN and Tailscale, never from the internet
+      - traefik.http.routers.${SERVICE}-internal.entrypoints=websecure-internal
+      - traefik.http.routers.${SERVICE}-internal.middlewares=chain-internal@file
+      - traefik.http.routers.${SERVICE}-internal.priority=5000
+      - traefik.http.routers.${SERVICE}-internal.rule=Host(`${TRAEFIK_EXTERNAL_URL}`)
+      - traefik.http.routers.${SERVICE}-internal.service=${SERVICE}
+      - traefik.http.routers.${SERVICE}-internal.tls=true
+      # Service port (must match the port Paperless-ngx listens on INSIDE the container)
+      - traefik.docker.network=smoonet
+      - traefik.http.services.${SERVICE}.loadbalancer.server.url=${TRAEFIK_INTERNAL_URL}
+      ## End Traefik Config
+      # Komodo restore
+      - com.smoochy.komodo.restore_stack=${SERVICE}
+      # Unraid metadata
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png
+      - net.unraid.docker.webui=${UNRAID_WEBGUI_URL}
+      # Uptime Kuma
+      - kuma.paperless-ngx.docker.name=paperless-ngx - paperless-ngx
+      - kuma.paperless-ngx.docker.docker_container=${SERVICE}
+      - kuma.paperless-ngx.docker.docker_host=1
+      - kuma.paperless-ngx.docker.interval=300
+      - kuma.paperless-ngx.docker.max_retries=1
+      - kuma.paperless-ngx.docker.retry_interval=300
+      - kuma.paperless-ngx.docker.resend_interval=0
+      - 'kuma.paperless-ngx.docker.notification_id_list={"1": true}'
+
+  paperless-ngx-broker:
+    container_name: paperless-ngx-broker
+    environment:
+      - TZ=Europe/Berlin
+    # healthcheck: image-provided, valkey-cli ping. The Valkey image ships no HTTP client.
+    healthcheck:
+      interval: 30s
+      retries: 3
+      start_period: 60s
+      test: ["CMD-SHELL", "valkey-cli ping || exit 1"]
+      timeout: 10s
+    image: valkey/valkey:9-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    networks:
+      - smoonet
+    restart: unless-stopped
+    volumes:
+      - /mnt/user/appdata/paperless-ngx/broker:/data
+    labels:
+      - com.smoochy.komodo.restore_stack=${SERVICE}
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png
+      - kuma.paperless-ngx-broker.docker.name=paperless-ngx - broker
+      - kuma.paperless-ngx-broker.docker.docker_container=paperless-ngx-broker
+      - kuma.paperless-ngx-broker.docker.docker_host=1
+      - kuma.paperless-ngx-broker.docker.interval=300
+      - kuma.paperless-ngx-broker.docker.max_retries=1
+      - kuma.paperless-ngx-broker.docker.retry_interval=300
+      - kuma.paperless-ngx-broker.docker.resend_interval=0
+      - 'kuma.paperless-ngx-broker.docker.notification_id_list={"1": true}'
+
+  paperless-ngx-db:
+    container_name: paperless-ngx-db
+    environment:
+      - TZ=Europe/Berlin
+      - POSTGRES_DB=paperless
+      - POSTGRES_USER=paperless
+      - POSTGRES_PASSWORD=${PAPERLESS_DB_PASSWORD}
+    # healthcheck: image-provided, pg_isready. The Postgres image ships no HTTP client.
+    healthcheck:
+      interval: 30s
+      retries: 3
+      start_period: 60s
+      test: ["CMD-SHELL", "pg_isready -U paperless -d paperless || exit 1"]
+      timeout: 10s
+    image: postgres:19@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6
+    networks:
+      - smoonet
+    restart: unless-stopped
+    volumes:
+      - /mnt/user/appdata/paperless-ngx/db:/var/lib/postgresql
+    labels:
+      - com.smoochy.komodo.restore_stack=${SERVICE}
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png
+      - kuma.paperless-ngx-db.docker.name=paperless-ngx - db
+      - kuma.paperless-ngx-db.docker.docker_container=paperless-ngx-db
+      - kuma.paperless-ngx-db.docker.docker_host=1
+      - kuma.paperless-ngx-db.docker.interval=300
+      - kuma.paperless-ngx-db.docker.max_retries=1
+      - kuma.paperless-ngx-db.docker.retry_interval=300
+      - kuma.paperless-ngx-db.docker.resend_interval=0
+      - 'kuma.paperless-ngx-db.docker.notification_id_list={"1": true}'
+
+  paperless-ngx-gotenberg:
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=^file:///tmp/.*
+    container_name: paperless-ngx-gotenberg
+    environment:
+      - TZ=Europe/Berlin
+    healthcheck:
+      interval: 30s
+      retries: 3
+      start_period: 60s
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/health || exit 1"]
+      timeout: 10s
+    image: gotenberg/gotenberg:9.16@sha256:bb1516dc41ef6cfdea4a38101db56613d21238c6e7bd4cc0066c054a83634c1d
+    networks:
+      - smoonet
+    restart: unless-stopped
+    labels:
+      - com.smoochy.komodo.restore_stack=${SERVICE}
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png
+      - kuma.paperless-ngx-gotenberg.docker.name=paperless-ngx - gotenberg
+      - kuma.paperless-ngx-gotenberg.docker.docker_container=paperless-ngx-gotenberg
+      - kuma.paperless-ngx-gotenberg.docker.docker_host=1
+      - kuma.paperless-ngx-gotenberg.docker.interval=300
+      - kuma.paperless-ngx-gotenberg.docker.max_retries=1
+      - kuma.paperless-ngx-gotenberg.docker.retry_interval=300
+      - kuma.paperless-ngx-gotenberg.docker.resend_interval=0
+      - 'kuma.paperless-ngx-gotenberg.docker.notification_id_list={"1": true}'
+
+  paperless-ngx-tika:
+    # healthcheck: none. The apache/tika image is distroless and ships neither curl nor wget nor a shell, so there is no client to probe 9998 with.
+    container_name: paperless-ngx-tika
+    environment:
+      - TZ=Europe/Berlin
+    image: apache/tika:3.4.0.0@sha256:9f3e5bb9da4229a971a4839416b3204499f20668ee834fa741a6a7504bbea7bf
+    networks:
+      - smoonet
+    restart: unless-stopped
+    labels:
+      - com.smoochy.komodo.restore_stack=${SERVICE}
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/paperless-ngx.png
+      - kuma.paperless-ngx-tika.docker.name=paperless-ngx - tika
+      - kuma.paperless-ngx-tika.docker.docker_container=paperless-ngx-tika
+      - kuma.paperless-ngx-tika.docker.docker_host=1
+      - kuma.paperless-ngx-tika.docker.interval=300
+      - kuma.paperless-ngx-tika.docker.max_retries=1
+      - kuma.paperless-ngx-tika.docker.retry_interval=300
+      - kuma.paperless-ngx-tika.docker.resend_interval=0
+      - 'kuma.paperless-ngx-tika.docker.notification_id_list={"1": true}'
+networks:
+  smoonet:
+    external: true
+# Data lives under /mnt/user/appdata/paperless-ngx so appdata backups include it.

@@ -171,7 +171,7 @@ services:
       # out of the service hash, so without this label a rules edit deploys
       # green and leaves the container mounting the old file (#1738). Never
       # edited by hand; `scripts/config-rev.sh` writes it and CI checks it.
-      - com.smoochy.config-rev.vmalert_rules=867e3e14009b
+      - com.smoochy.config-rev.vmalert_rules=0349d4d65f4c
       - com.smoochy.komodo.restore_stack=victorialogs
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/victoriametrics.png
 
@@ -194,7 +194,7 @@ services:
 
     # The image has no PUID handling and runs as nobody, which cannot write into
     # an appdata directory owned by the Unraid share user - the same reason the
-    # thelounge and tqm services carry this line. Without it the container comes
+    # tqm service carries this line. Without it the container comes
     # up healthy and only its 15-minute maintenance tick fails, so the dedup
     # state this volume exists for is silently never written.
     user: "99:100"
@@ -260,62 +260,17 @@ configs:
   vmalert_rules:
     content: |
       groups:
-        - name: qbittorrent-riders
+        # The RiderError and RiderWarnEvent rules went with the last download-client
+        # riders (#5966, #6000). vmalert refuses to start on a file with no
+        # groups at all, so one empty group keeps it running until a rule for a
+        # live service is added here. A new rule needs `$$` for every `$`,
+        # because compose interpolates this inline config.
+        - name: logs
           type: vlogs
           # vmalert appends `_time:15m` to every expression in this group from
           # the interval, so no expression carries its own time filter.
           interval: 15m
-          rules:
-            # Only the riders are ours, so `error` only has a defined meaning
-            # here (#983). The container constraint is what draws that boundary
-            # - #980's fleetwide level pattern is deliberately tolerant and
-            # would let a third party's error-shaped word through.
-            #
-            # The list was the first five riders until #1987, which found the
-            # seven added since - season-scan among them - alerting nowhere at
-            # all, so a rider that was about to be unparked had no channel a
-            # human would see. Every rider built from the watcher image writes
-            # the same JSON line shape, so each new one belongs here.
-            - alert: RiderError
-              expr: >-
-                app_name:in("qbittorrent.qbittorrent-sorter", "qbittorrent.qbittorrent-tqm", "qbittorrent.qbittorrent-watcher", "qbittorrent.qbittorrent-irc-watch", "qbittorrent.qbittorrent-season-scan", "qbittorrent.qbittorrent-port-check", "qbittorrent.qbittorrent-cold-check", "qbittorrent.qbittorrent-cold-mover", "qbittorrent.qbittorrent-filer", "qbittorrent.qbittorrent-bandwidth-share")
-                | unpack_json fields (level, event, component)
-                | filter level:=error
-                | stats by (event, component) count() as n
-                | filter n:>0
-              # The expression's window is exactly one evaluation interval, so a
-              # single sporadic error matches for one eval and is gone at the
-              # next one. Without this, every isolated log line produced a
-              # FIRING and then a RESOLVED notification 15 minutes later, and an
-              # error that recurs every few evaluations ping-ponged forever.
-              # Holding the alert firing for an hour past its last match folds
-              # those repeats into one alert, which `repeat_interval: 6h` then
-              # caps at one message.
-              keep_firing_for: 1h
-              annotations:
-                # `$$` throughout: compose interpolates this inline config
-                # before the container ever sees it, so a single `$` would be
-                # eaten and the alert text would arrive empty.
-                summary: '{{ $$labels.component }}: {{ $$labels.event }}'
-                description: >-
-                  {{ $$labels.component }} logged {{ $$labels.event }} at error level
-                  {{ $$value }} time(s) in the last 15 minutes.
-            # Two warn events that mean the same as an error to a human, named
-            # one by one rather than by level (#983).
-            - alert: RiderWarnEvent
-              expr: >-
-                app_name:in("qbittorrent.qbittorrent-sorter", "qbittorrent.qbittorrent-tqm", "qbittorrent.qbittorrent-watcher", "qbittorrent.qbittorrent-irc-watch", "qbittorrent.qbittorrent-season-scan", "qbittorrent.qbittorrent-port-check", "qbittorrent.qbittorrent-cold-check", "qbittorrent.qbittorrent-cold-mover", "qbittorrent.qbittorrent-filer", "qbittorrent.qbittorrent-bandwidth-share")
-                | unpack_json fields (level, event, component)
-                | filter event:in("space.emergency", "repair.gave_up")
-                | stats by (event, component) count() as n
-                | filter n:>0
-              # Same flapping reason as RiderError above.
-              keep_firing_for: 1h
-              annotations:
-                summary: '{{ $$labels.component }}: {{ $$labels.event }}'
-                description: >-
-                  {{ $$labels.component }} logged {{ $$labels.event }}
-                  {{ $$value }} time(s) in the last 15 minutes.
+          rules: []
 
   alertmanager_config:
     content: |

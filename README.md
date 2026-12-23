@@ -69,11 +69,11 @@ The repository currently spans several homelab areas:
 - Access, control, and dashboards:
   `komodo`, `authentik`, `homepage`, `dozzle`
 - Media, requests, indexing, and adjacent tooling:
-  `radarr`, `sonarr`, `sabnzbd`, `prowlarr`, `seerr`, `episeerr`, `plex`,
+  `radarr`, `sonarr`, `prowlarr`, `seerr`, `episeerr`, `plex`,
   `tautulli`, `tracearr`, `umlautadaptarr-ex`, `notifiarr`
 - Utility and infrastructure services:
   `mosquitto`, `registry`, `speedtest-tracker`, `homebridge`,
-  `changedetection-io`, `cloudberry-backup`, `uptime-kuma`,
+  `changedetection-io`, `uptime-kuma`,
   `apprise`
 
 Not every stack is required. The repository is modular, so individual stacks
@@ -90,10 +90,6 @@ Current published script areas:
 
 - `Radarr`:
   [Auto Tag and Deferred Cleanup for Watched Movies](./stacks/radarr/scripts/auto_tag/README.md)
-- `SABnzbd + Gluetun`:
-  [Download Speed Monitor and Recovery Script](./stacks/sabnzbd/scripts/monitor_sab_speed/README.md),
-  [ISO Extractor Post-Processing Script](./stacks/sabnzbd/scripts/extract_iso/README.md),
-  [Delete Items From History Scripts](./stacks/sabnzbd/scripts/delete_item_from_history/README.md)
 - `Uptime Kuma`:
   [Appdata Backup Uptime Kuma Maintenance Helper](./stacks/uptime-kuma/scripts/appdata_backup_kuma_maintenance/README.md)
 

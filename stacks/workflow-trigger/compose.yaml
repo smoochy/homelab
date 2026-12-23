@@ -1,0 +1,57 @@
+services:
+  workflow-trigger:
+    container_name: workflow-trigger
+    build:
+      context: ./trigger
+    image: workflow-trigger:local
+    # Built locally and never published, so a registry pull must not be attempted.
+    pull_policy: build
+    restart: unless-stopped
+    networks:
+      - smoonet
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+    environment:
+      - HOST_CONTAINERNAME=${SERVICE}
+      - HOST_HOSTNAME=homelab-host
+      - HOST_OS=Unraid
+      - TZ=Europe/Berlin
+      - GITHUB_DISPATCH_TOKEN=${GITHUB_DISPATCH_TOKEN}
+      - DISPATCH_REPO=smooCorp/homelab
+      - DISPATCH_WORKFLOW=publish-model-list.yaml
+      # Dispatch hourly; retry a refused dispatch after five minutes.
+      - DISPATCH_INTERVAL_SECONDS=3600
+      - DISPATCH_RETRY_SECONDS=300
+    # healthcheck: heartbeat marker, three times the hourly tick. Written only after GitHub accepted a dispatch.
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "test -f /run/workflow-trigger.heartbeat && [ $(( $(date +%s) - $(stat -c %Y /run/workflow-trigger.heartbeat) )) -lt 10800 ]",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    labels:
+      - com.smoochy.komodo.restore_stack=${SERVICE}
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/png/github.png
+      # AutoKuma docker monitor: container up and, through the heartbeat healthcheck above, healthy.
+      - kuma.workflow-trigger.docker.name=workflow-trigger - trigger
+      - kuma.workflow-trigger.docker.docker_container=workflow-trigger
+      - kuma.workflow-trigger.docker.docker_host=1
+      - kuma.workflow-trigger.docker.interval=300
+      - kuma.workflow-trigger.docker.max_retries=1
+      - kuma.workflow-trigger.docker.retry_interval=300
+      - kuma.workflow-trigger.docker.resend_interval=0
+      - 'kuma.workflow-trigger.docker.notification_id_list={"1": true}'
+
+networks:
+  smoonet:
+    external: true

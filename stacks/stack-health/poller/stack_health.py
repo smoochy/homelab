@@ -1,7 +1,7 @@
 """Stack health poller for the homelab (homelab issues #883, #884, #1005).
 
 Komodo reports a deploy, not a stack. Issue #967 is the proof: a deploy was
-recorded as `success: true` over a qBittorrent stack whose containers were gone,
+recorded as `success: true` over a download stack whose containers were gone,
 and nothing said a word. A green deploy is a statement about the past; this
 poller makes a statement about now.
 

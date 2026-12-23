@@ -49,16 +49,6 @@ _time:24h <level pipeline> | filter lvl:in("error", "critical", "fatal", "panic"
 
 `| stats by (app_name, lvl) count() as n | sort by (n) desc` gives the same thing as a per-container tally.
 
-## The per-rider view
-
-The five riders emit one JSON object per line with a fixed schema (#981), so their level needs no guessing - unpack it.
-
-```logsql
-_time:24h app_name:in("qbittorrent.qbittorrent-sorter", "qbittorrent.qbittorrent-tqm", "qbittorrent.qbittorrent-watcher", "qbittorrent.qbittorrent-irc-watch") | unpack_json fields (level, event, component)
-```
-
-Add `| filter level:=error` for the same set the `RiderError` alerting rule sees, or `| stats by (event, component) count()` for the shape the alert groups on.
-
 ## The counter-query: lines the level pipeline did not match
 
 The gap has to stay visible, because an unmatched line is excluded from the error view rather than treated as `info` (#980). A number that climbs means the pipeline needs a look, not that the fleet went quiet.
@@ -79,11 +69,11 @@ _time:24h <level pipeline> | filter lvl:* -lvl:in("trace", "debug", "info", "not
 
 ## Alerting
 
-`vmalert` evaluates the rider rules every 15 minutes and hands anything firing to Alertmanager, which groups on `(event, component)` and repeats at most every 6 hours. Both run in this stack.
+`vmalert` evaluates its rules every 15 minutes and hands anything firing to Alertmanager, which groups on `(event, component)` and repeats at most every 6 hours. Both run in this stack. No rule is defined right now: the rider rules went with the riders they watched (#5966, #6000) and the `logs` group is empty until a rule for a live service is added.
 
 - Rules: the `vmalert_rules` config in `compose.yaml`. Editing that content is not enough on its own - Compose leaves an inline config's content out of the service hash, so the deploy would succeed and the container would keep mounting the old file. Run `scripts/config-rev.sh` and commit the moved `com.smoochy.config-rev.*` label with the edit; CI repairs and enforces it (#1738).
 - Silences and the current alert list: Alertmanager's own UI at `https://${ALERTMANAGER_EXTERNAL_URL}`.
 - An alert stays firing for an hour after its last match (`keep_firing_for`), and Discord gets no resolved notification. A rule's expression only looks back one evaluation interval, so without that hold a single error line fired and resolved 15 minutes later, and a recurring one alternated between the two forever. Recovery is read from the absence of new firing messages.
 - vmalert keeps its firing/pending state in memory only - there is no VictoriaMetrics instance to remote-write it to. A redeploy of this stack therefore resets it, and a firing alert re-notifies once afterwards. That is the price of the two services living in the log store's own stack.
 
-Liveness is not here: VictoriaLogs cannot express absence, so a rider that stops emitting is watched by an Uptime Kuma push monitor instead (#983).
+Liveness is not here: VictoriaLogs cannot express absence, so a service that stops emitting is watched by an Uptime Kuma push monitor instead (#983).

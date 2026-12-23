@@ -23,7 +23,7 @@ services:
       # Compose materialises a `configs:` entry that carries inline `content:` by
       # writing the file into the created container over PUT /containers/*/archive.
       # Without this grant the proxy answers 403 and every stack that renders a
-      # config from .env - qbittorrent's wg0.conf among them - is created but never
+      # config from .env - a WireGuard wg0.conf among them - is created but never
       # starts. Strictly weaker than the EXEC grant already given below.
       - ALLOW_ARCHIVE=1   # Required for compose configs with inline content
       # Komodo itself reads container logs over this proxy: Periphery has no socket
@@ -312,7 +312,7 @@ services:
       - /mnt/user/appdata/komodo/stacks:/etc/komodo/stacks
       - /mnt/user/appdata/komodo/builds:/etc/komodo/builds
       - /mnt/user/appdata/komodo/root:/root
-      ## The shared script tree the qbittorrent and sabnzbd stacks run from
+      ## The shared script tree the download stacks run from
       ## (issue #343). The repository resource that mirrors it runs its
       ## `on_pull` inside this container, so the destination has to be the same
       ## path here as on the host - without this the mirror writes into the
@@ -323,7 +323,7 @@ services:
       ## Five of the six rows resolved to paths this container never bound, so
       ## their writes landed in the container's own writable layer instead of
       ## the array - invisible on the host, gone on recreate, while the run
-      ## still logged "installed" and exited 0; only the qbittorrent row above
+      ## still logged "installed" and exited 0; only the script tree row above
       ## ever actually reached the array. deliver.sh's own lint gate now
       ## refuses the whole run rather than repeat that silently, so a new
       ## BUNDLES row needs a matching bind added here too.

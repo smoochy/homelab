@@ -15,7 +15,7 @@ services:
       start_period: 60s
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/health || exit 1"]
       timeout: 10s
-    image: ghcr.io/connorgallopo/tracearr:supervised-3.3.3@sha256:74713677fa573f5293343b36950f6f268c17a06fa1d9765ef705e5664864dd9b
+    image: ghcr.io/connorgallopo/tracearr:supervised-3.4.0@sha256:5bb4243a11095734686667554ca149abf2014749e781b24e37fbe756731a3346
     mem_limit: ${TRACEARR_MEM_LIMIT}
     networks:
       - smoonet

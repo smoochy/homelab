@@ -111,7 +111,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: golift/notifiarr:v0.10.1@sha256:b1846f17213900efbb3d613905ed06e1a3ff854e9dc1080c4e1f272f3bbe2240
+    image: golift/notifiarr:v0.11.0@sha256:bcf321334dd59581d8343b5423ae7b5006fe2f2dee41f7d272652313767c8fca
     networks:
       smoonet:
     ports:

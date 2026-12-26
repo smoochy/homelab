@@ -3,7 +3,7 @@ services:
     container_name: adguard-home-sync
     depends_on:
       - adguard-home-unbound
-    image: ghcr.io/linuxserver/adguardhome-sync:v0.10.3-ls186@sha256:7c752beab4b75a3bbbc7a6e8dbc193e9bf129f7914896433209462cc936fb344
+    image: ghcr.io/linuxserver/adguardhome-sync:v0.10.4-ls187@sha256:1b19da483f8c01ccff05c209b207856c6d2888de25654a981ac33ea4f50af0e4
     restart: unless-stopped
 
     # Network config

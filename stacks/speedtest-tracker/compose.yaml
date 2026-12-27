@@ -14,7 +14,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: ghcr.io/linuxserver/speedtest-tracker:v1.15.3-ls185@sha256:7c5426f19e953185506b19199a3ffccfbece4a8412a48d8c5051e34d10080ba1
+    image: ghcr.io/linuxserver/speedtest-tracker:v1.16.0-ls190@sha256:0d89bd1c513f1ead8d926135c086fd46cc2b0f7e928922223c124498727d6cbf
     restart: unless-stopped
 
     # No `logging:` block. This stack was the pilot for the fleetwide log-driver switch

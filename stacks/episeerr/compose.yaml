@@ -4,7 +4,7 @@ services:
     # Held on 4.1.5: the 4.1.6 image crash-loops at boot with
     # `ModuleNotFoundError: No module named 'feeds'` (episeerr.py imports
     # feeds.py, the Dockerfile never copies it). config.js excludes 4.1.6.
-    image: vansmak/episeerr:4.2.1@sha256:0e18a96791cbf38801220c3a3df6a0639e0421c04ac48fccd7513730350bc4a3
+    image: vansmak/episeerr:4.2.2@sha256:0fd162b69ff7aadb9afd36b582209ca7b59ab845608034eb85b1e31f23d02bed
     # healthcheck: mirrored from vansmak/episeerr. The image probes its own
     # /api/series-stats route; it ships no wget, so curl is the client here.
     healthcheck:

@@ -156,7 +156,7 @@ services:
     # service exposes no HTTP endpoint and writes no heartbeat file, so the outcome
     # of a round is visible in the log store and through the machine heartbeat in
     # `cscli machines list` instead.
-    image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:3.9.0@sha256:71e36b47858f8f91f6dd92b5e6dbbc583775c7568b0459761127ce81f1944a08
+    image: ghcr.io/wolffcatskyy/crowdsec-blocklist-import:3.10.0@sha256:474dcf5faffb4b6a26d81dfad5ce6d59a4ebb268682058b04b8b3d99cf349063
     labels:
       - com.smoochy.komodo.restore_stack=crowdsec
       - net.unraid.docker.icon=https://raw.githubusercontent.com/ibracorp/app-logos/main/crowdsec/crowdsec.png

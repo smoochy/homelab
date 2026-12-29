@@ -155,7 +155,7 @@ services:
       start_period: 60s
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/health || exit 1"]
       timeout: 10s
-    image: gotenberg/gotenberg:9.17@sha256:eac714ad0bcbf9d89bc714ad25798ee2518eea819f2774034d2ac9531bad64f3
+    image: gotenberg/gotenberg:9.17@sha256:8772395cc48750c25e42b6b7bc0285bc0b10778a559f55b20d8590c33c6c9277
     networks:
       - smoonet
     restart: unless-stopped

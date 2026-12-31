@@ -13,7 +13,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    image: ghcr.io/linuxserver/duplicati:v2.4.1.2_stable_2026-11-30-ls324@sha256:ad0dc81adb25dffd4d48151d0c23dea78ceaa35356c272b681bdd94ac4ec4900
+    image: ghcr.io/linuxserver/duplicati:v2.4.1.2_stable_2026-11-30-ls325@sha256:3846db878ab3452e1be2e0094fab217821e3ccaa85a86074d90db91a7b390847
     restart: unless-stopped
     deploy:
       resources:
